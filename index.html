@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Killer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Montserrat:wght@700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Montserrat', 'system-ui', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            poster: {
+              bg: '#8A68A1',
+              cream: '#F2EFE4',
+              ink: '#1F1C18',
+              accent: '#D9522B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      background-color: #8A68A1;
+      color: #1F1C18;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Contenedor tipo póster retro */
+    .poster-frame {
+      background-color: #F2EFE4;
+      border: 6px solid #1F1C18;
+      box-shadow: 0 10px 0 rgba(31, 28, 24, 0.22);
+    }
+
+    /* Tarjeta interna plana estilo cartel */
+    .poster-card {
+      background-color: #FAF8F2;
+      border: 2.5px solid #1F1C18;
+      box-shadow: 4px 4px 0 #1F1C18;
+    }
+
+    /* Ventana en arco característica del póster */
+    .arch-badge {
+      border-radius: 9999px 9999px 2px 2px;
+      border: 2px solid #1F1C18;
+    }
+
+    .btn-accent {
+      background-color: #D9522B;
+      color: #F2EFE4;
+      border: 2.5px solid #1F1C18;
+      box-shadow: 3px 3px 0 #1F1C18;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-accent:hover:not(:disabled) {
+      filter: brightness(0.95);
+    }
+    .btn-accent:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 #1F1C18;
+    }
+    .btn-accent:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-cream {
+      background-color: #F2EFE4;
+      color: #1F1C18;
+      border: 2px solid #1F1C18;
+      box-shadow: 2px 2px 0 #1F1C18;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+    .btn-cream:hover:not(:disabled) {
+      background-color: #E7E2D2;
+    }
+    .btn-cream:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 #1F1C18;
+    }
+
+    .btn-ink {
+      background-color: #1F1C18;
+      color: #F2EFE4;
+      border: 2px solid #1F1C18;
+      box-shadow: 3px 3px 0 rgba(31, 28, 24, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-ink:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+    .btn-ink:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(31, 28, 24, 0.35);
+    }
+
+    .input-poster {
+      background-color: #FFFFFF;
+      color: #1F1C18;
+      border: 2px solid #1F1C18;
+      outline: none;
+    }
+    .input-poster:focus {
+      box-shadow: inset 0 0 0 1px #D9522B;
+    }
+    .input-poster::placeholder {
+      color: rgba(31, 28, 24, 0.45);
+    }
+
+    /* Scroll horizontal limpio para los botones de jugadores */
+    .no-scrollbar::-webkit-scrollbar {
+      height: 5px;
+    }
+    .no-scrollbar::-webkit-scrollbar-track {
+      background: #E2DDD0;
+    }
+    .no-scrollbar::-webkit-scrollbar-thumb {
+      background: #1F1C18;
+    }
+
+    /* ===== Estilo cartel retro: la app es un edificio ===== */
+    .poster-frame{border:10px solid #2B2620;background:#F1EBDD;padding:0 12px 18px;
+      background-image:radial-gradient(rgba(43,38,32,.07) 1px,transparent 1px);background-size:5px 5px;
+      outline:10px solid #F1EBDD;outline-offset:-20px;box-shadow:0 14px 0 rgba(31,28,24,.22)}
+    .poster-frame>header{border:0;flex-direction:column;justify-content:center;gap:10px;padding:30px 8px 8px;position:relative;z-index:1}
+    .poster-frame>header h1{font-size:clamp(3.6rem,17vw,7rem);letter-spacing:-.04em}
+    .poster-frame>header svg{width:2.4rem;height:2.4rem}
+    .roof,.ground{display:block;width:100%;height:auto;position:relative;z-index:1}
+    .roof{margin-bottom:-1px}.ground{margin-top:-1px}
+    .poster-frame>main{position:relative;z-index:1;margin:0 3.33%;background-color:#2B2620;padding:20px 12px;
+      box-shadow:inset 0 3px 0 #2B2620,inset 0 5px 0 #F1EBDD}
+    @media(min-width:640px){.poster-frame>main{padding:28px 58px;
+      background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2736%27%20height%3D%27430%27%3E%3Cg%20transform%3D%27translate%280%200%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%23D9522B%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%2086%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%234BA3C3%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%20172%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%23E8B931%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%20258%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%238A68A1%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%20344%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%238AB84C%27/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2736%27%20height%3D%27430%27%3E%3Cg%20transform%3D%27translate%280%200%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%23D9522B%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%2086%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%234BA3C3%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%20172%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%23E8B931%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%20258%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%238A68A1%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%280%20344%29%27%3E%3Cpath%20d%3D%27M4%2058V20a14%2014%200%200%201%2028%200v38z%27%20fill%3D%27%238AB84C%27/%3E%3C/g%3E%3C/svg%3E");background-repeat:repeat-y,repeat-y;background-position:11px 24px,right 11px top 196px}}
+    .poster-frame .poster-card{background:#F1EBDD;border:3px solid #2B2620;border-radius:56px 56px 3px 3px;
+      box-shadow:0 0 0 3px #2B2620,0 0 0 5px #F1EBDD;padding-top:1.75rem}
+    #view-setup>.poster-card:nth-of-type(1){border-top:12px solid #D9522B}
+    #view-setup>.poster-card:nth-of-type(2){border-top:12px solid #4BA3C3}
+    #view-reveal>.poster-card{border-top:12px solid #8A68A1}
+    #view-playing .poster-card,#view-ended>.poster-card{border-top:12px solid #E8B931}
+    #playing-players-list>div{border-radius:34px 34px 3px 3px;padding-top:1.4rem}
+    #playing-players-list>div:not(.poster-card){background:#CFC8B8;opacity:.8}
+    .arch-badge{border-radius:9999px 9999px 0 0}
+    #btn-back-to-setup-from-reveal{color:#F1EBDD}
+    #view-setup>#btn-start-game,#btn-new-game{border-color:#F1EBDD;box-shadow:0 0 0 3px #2B2620}
+    #btn-start-game:disabled{opacity:.6}
+    #modal-overlay .poster-card{box-shadow:0 0 0 4px #2B2620,0 0 0 7px #F1EBDD;max-height:92vh;overflow-y:auto}
+
+    .site-logo{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;margin:0 auto -6px;padding:4px 0}
+    .site-logo>div{font-size:2.85rem;gap:.25em}
+    .site-logo h1{font-size:1em;color:#F1EBDD;line-height:1}
+    .site-logo svg{width:.9em;height:.9em;color:#F1EBDD}
+    .site-logo circle{fill:none}
+    .poster-frame{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20type%3D%27saturate%27%20values%3D%270%27/%3E%3C/filter%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20filter%3D%27url%28%23n%29%27%20opacity%3D%27.09%27/%3E%3C/svg%3E");background-size:160px 160px;padding-top:26px}
+    .poster-frame>main{background-image:none!important}
+    #view-setup>.poster-card,#view-reveal>.poster-card,#view-playing .poster-card,#view-ended>.poster-card{border-top:3px solid #2B2620!important}
+  </style>
+</head>
+<body class="min-h-screen py-4 px-3 sm:py-8 sm:px-6 antialiased selection:bg-poster-accent selection:text-poster-cream">
+
+    <!-- Cabecera del póster -->
+    <header class="site-logo border-b-[3px] border-poster-ink px-5 sm:px-7 py-5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <h1 class="font-display text-4xl sm:text-5xl font-black tracking-tight text-poster-accent leading-none uppercase">
+          KILLER
+        </h1>
+        <!-- Icono minimalista de lupa -->
+        <svg class="w-7 h-7 sm:w-8 sm:h-8 text-poster-ink shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter">
+          <circle cx="13" cy="13" r="8.2" fill="#F2EFE4" />
+          <line x1="19.2" y1="19.2" x2="27.2" y2="27.2" stroke-width="4" />
+        </svg>
+      </div>
+    </header>
+
+  <!-- Contenedor principal estilo póster -->
+  <div class="poster-frame w-full max-w-2xl mx-auto">
+
+
+    <svg class="roof" viewBox="0 0 600 210" aria-hidden="true"><g fill="#2B2620"><path d="M55 150V95h24v55zM521 150V95h24v55z"/><path d="M20 210V170h40v-25h40v-25h80v90zM580 210V170h-40v-25h-40v-25h-80v90z"/><path d="M180 210V90h-14V76h40L300 6l94 70h40v14h-14v120z"/><path d="M297 0h6v20h-6z"/></g><circle cx="300" cy="90" r="26" fill="#F1EBDD"/><path d="M300 72v18h13" fill="none" stroke="#2B2620" stroke-width="5"/><path d="M180 130h240M20 204h560" stroke="#F1EBDD" stroke-width="3"/><path d='M222 194V161.0a15.0 15.0 0 0 1 30 0V194z' fill='#F1EBDD'/><path d='M285 194V161.0a15.0 15.0 0 0 1 30 0V194z' fill='#F1EBDD'/><path d='M348 194V161.0a15.0 15.0 0 0 1 30 0V194z' fill='#F1EBDD'/></svg>
+
+    <!-- Contenido principal -->
+    <main class="px-4 sm:px-7 py-6 space-y-6">
+
+      <!-- ===================================================== -->
+      <!-- PANTALLA 1: ORGANIZACIÓN (SETUP)                       -->
+      <!-- ===================================================== -->
+      <section id="view-setup" class="space-y-6">
+        <!-- Bloque: Jugadores -->
+        <div class="poster-card p-4 sm:p-5 space-y-4">
+          <div class="flex items-baseline justify-between border-b-2 border-poster-ink/20 pb-2">
+            <h2 class="font-display text-lg font-extrabold uppercase tracking-wide text-poster-ink">Jugadores</h2>
+            <span id="players-count-label" class="font-mono text-xs font-bold uppercase text-poster-accent">0</span>
+          </div>
+
+          <form id="form-add-player" class="flex gap-2">
+            <input
+              id="input-player-name"
+              type="text"
+              placeholder="Nombre del jugador"
+              autocomplete="off"
+              class="input-poster flex-1 min-w-0 px-3.5 py-2.5 text-sm sm:text-base font-medium"
+            />
+            <button type="submit" class="btn-accent px-4 sm:px-5 py-2.5 font-mono text-xs sm:text-sm font-bold uppercase tracking-wider shrink-0">
+              Añadir
+            </button>
+          </form>
+
+          <div id="setup-players-list" class="flex flex-wrap gap-2 min-h-[40px]"></div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span id="players-warning" class="font-mono text-xs text-poster-accent font-bold hidden">
+              Mínimo 3 jugadores para empezar.
+            </span>
+            <button id="btn-clear-players" type="button" class="font-mono text-xs underline text-poster-ink hover:text-poster-accent ml-auto hidden">
+              Vaciar lista
+            </button>
+          </div>
+        </div>
+
+        <!-- Bloque: Misiones -->
+        <div class="poster-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-poster-ink/20 pb-2">
+            <h2 class="font-display text-lg font-extrabold uppercase tracking-wide text-poster-ink">Misiones</h2>
+            <div class="flex items-center gap-3">
+              <span id="actions-count-label" class="font-mono text-xs font-bold uppercase text-poster-accent">0</span>
+              <button id="btn-reset-actions" type="button" class="font-mono text-xs underline text-poster-ink hover:text-poster-accent">
+                Restaurar 15 clásicas
+              </button>
+            </div>
+          </div>
+
+          <form id="form-add-action" class="flex gap-2">
+            <input
+              id="input-action-text"
+              type="text"
+              placeholder="Escribe una nueva misión o palabra..."
+              autocomplete="off"
+              class="input-poster flex-1 min-w-0 px-3.5 py-2.5 text-sm sm:text-base font-medium"
+            />
+            <button type="submit" class="btn-ink px-4 sm:px-5 py-2.5 font-mono text-xs sm:text-sm font-bold uppercase tracking-wider shrink-0">
+              Añadir
+            </button>
+          </form>
+
+          <div id="setup-actions-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Botón principal -->
+        <button
+          id="btn-start-game"
+          type="button"
+          class="btn-accent w-full py-4 px-6 font-display text-xl font-black uppercase tracking-wider"
+        >
+          Empezar
+        </button>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- PANTALLA 2: REPARTO SECRETO                            -->
+      <!-- ===================================================== -->
+      <section id="view-reveal" class="hidden space-y-5">
+        <!-- Fila horizontal de botones de jugadores coloreados -->
+        <div class="poster-card p-3 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-poster-ink">
+              Seleccionar jugador
+            </span>
+            <button
+              id="btn-jump-to-playing-top"
+              type="button"
+              class="btn-ink px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider"
+            >
+              Ir directamente a jugar
+            </button>
+          </div>
+
+          <div id="reveal-player-buttons" class="flex gap-2 overflow-x-auto no-scrollbar pb-1.5"></div>
+        </div>
+
+        <!-- Estado A: Paso de móvil (oculto) -->
+        <div id="reveal-card-hidden" class="poster-card p-6 sm:p-8 text-center space-y-5">
+          <div id="reveal-hidden-arch" class="arch-badge w-16 h-20 mx-auto flex items-center justify-center font-display text-2xl font-black text-white shadow-[3px_3px_0_#1F1C18]">
+            A
+          </div>
+          <div class="space-y-1">
+            <p class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-poster-ink/70">
+              Turno secreto
+            </p>
+            <h2 id="reveal-current-player" class="font-display text-3xl sm:text-4xl font-black text-poster-ink">
+              Pásale el móvil a Nombre
+            </h2>
+          </div>
+          <p class="text-sm text-poster-ink/80 max-w-sm mx-auto">
+            Solo esta persona debe mirar la pantalla antes de desvelar su objetivo y misión.
+          </p>
+          <div class="max-w-sm mx-auto pt-1">
+            <button id="btn-reveal-mission" type="button" class="btn-accent w-full py-3.5 px-6 font-mono text-sm font-bold uppercase tracking-wider">
+              Desvelar objetivo y misión
+            </button>
+          </div>
+        </div>
+
+        <!-- Estado B: Expediente desvelado -->
+        <div id="reveal-card-shown" class="hidden poster-card p-6 sm:p-8 space-y-5">
+          <div class="flex items-center justify-center gap-3 border-b-2 border-poster-ink/20 pb-4">
+            <div id="reveal-shown-arch" class="arch-badge w-11 h-14 shrink-0 flex items-center justify-center font-display text-xl font-black text-white">
+              A
+            </div>
+            <div class="text-left">
+              <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-poster-ink/60">
+                Expediente confidencial
+              </p>
+              <h2 id="reveal-shown-owner" class="font-display text-2xl sm:text-3xl font-black text-poster-ink leading-tight">
+                Nombre
+              </h2>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="bg-poster-cream border-2 border-poster-ink p-4 text-center space-y-1">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-poster-accent">Objetivo</span>
+              <div class="flex items-center justify-center gap-2.5 pt-1">
+                <span id="reveal-target-dot" class="arch-badge w-6 h-8 inline-block shrink-0"></span>
+                <p id="reveal-target-name" class="font-display text-2xl sm:text-3xl font-black text-poster-ink">Objetivo</p>
+              </div>
+            </div>
+            <div class="bg-white border-2 border-poster-ink p-4 text-center">
+              <span class="font-mono text-[11px] font-bold uppercase tracking-widest text-poster-ink/60">Misión asignada</span>
+              <p id="reveal-mission-text" class="text-lg font-bold text-poster-ink mt-1 leading-snug">Misión</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5 pt-1">
+            <button id="btn-hide-and-next" type="button" class="btn-accent w-full py-3.5 px-6 font-mono text-sm font-bold uppercase tracking-wider">
+              Ocultar y pasar al siguiente
+            </button>
+            <button id="btn-hide-only" type="button" class="btn-cream w-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider">
+              Solo ocultar
+            </button>
+          </div>
+        </div>
+
+        <!-- Estado C: Todos revisados -->
+        <div id="reveal-card-done" class="hidden poster-card p-6 sm:p-8 text-center space-y-5">
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-poster-accent">
+            Reparto completado
+          </p>
+          <h2 class="font-display text-3xl font-black text-poster-ink">Todos han visto su expediente</h2>
+          <p class="text-sm text-poster-ink/80 max-w-sm mx-auto">
+            Puedes pulsar cualquier nombre arriba para revisar su objetivo o pasar directamente a la partida.
+          </p>
+          <button id="btn-go-dashboard" type="button" class="btn-accent w-full max-w-sm mx-auto py-4 px-6 font-display text-lg font-black uppercase tracking-wider">
+            Ir directamente a jugar
+          </button>
+        </div>
+
+        <div class="text-center pt-1">
+          <button id="btn-back-to-setup-from-reveal" type="button" class="font-mono text-xs underline text-poster-ink hover:text-poster-accent">
+            Cancelar reparto y volver a organización
+          </button>
+        </div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- PANTALLA 3: JUEGO EN CURSO                             -->
+      <!-- ===================================================== -->
+      <section id="view-playing" class="hidden space-y-5">
+        <!-- Banner de ganador -->
+        <div id="winner-banner" class="hidden poster-card p-5 text-center space-y-2 bg-white">
+          <div id="winner-arch" class="arch-badge w-14 h-18 mx-auto flex items-center justify-center font-display text-2xl font-black text-white py-3">
+            ★
+          </div>
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-poster-accent">Último superviviente</p>
+          <h2 id="winner-name" class="font-display text-3xl sm:text-4xl font-black text-poster-ink">Nombre</h2>
+        </div>
+
+        <!-- Estadísticas compactas y controles -->
+        <div class="poster-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-4 font-mono text-xs font-bold uppercase">
+            <span>Vivos: <strong id="stat-alive" class="text-poster-accent text-sm">0</strong></span>
+            <span>Eliminados: <strong id="stat-dead" class="text-poster-ink text-sm">0</strong></span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-undo-last" type="button" class="btn-cream px-3 py-1.5 font-mono text-xs font-bold uppercase hidden">
+              Deshacer última
+            </button>
+            <button id="btn-end-game" type="button" class="btn-ink px-3 py-1.5 font-mono text-xs font-bold uppercase">
+              Finalizar partida
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de jugadores -->
+        <div id="playing-players-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ===================================================== -->
+      <!-- PANTALLA 4: FIN DE PARTIDA (CÍRCULO E HISTORIAL)       -->
+      <!-- ===================================================== -->
+      <section id="view-ended" class="hidden space-y-5">
+        <div class="poster-card p-5 sm:p-6 text-center space-y-2">
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.2em] text-poster-accent">
+            Partida finalizada
+          </p>
+          <h2 id="ended-headline" class="font-display text-3xl sm:text-4xl font-black text-poster-ink">
+            Expediente cerrado
+          </h2>
+        </div>
+
+        <!-- Círculo completo con colores y flechas -->
+        <div class="poster-card p-4 sm:p-5 space-y-4">
+          <h3 class="font-display text-lg font-extrabold uppercase tracking-wide text-poster-ink border-b-2 border-poster-ink/20 pb-2">
+            Círculo completo
+          </h3>
+          <div id="ended-circle-diagram" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Historial completo de eliminaciones -->
+        <div class="poster-card p-4 sm:p-5 space-y-3">
+          <h3 class="font-display text-lg font-extrabold uppercase tracking-wide text-poster-ink border-b-2 border-poster-ink/20 pb-2">
+            Historial de eliminaciones
+          </h3>
+          <div id="ended-history-list" class="space-y-2.5"></div>
+        </div>
+
+        <button id="btn-new-game" type="button" class="btn-accent w-full py-4 px-6 font-display text-xl font-black uppercase tracking-wider">
+          Nueva partida
+        </button>
+      </section>
+
+    </main>
+    <svg class="ground" viewBox="0 0 600 170" aria-hidden="true"><path d="M20 0h560v146H20z" fill="#2B2620"/><path d="M20 12h560" stroke="#F1EBDD" stroke-width="3"/><path d='M252 146V78.0a48.0 48.0 0 0 1 96 0V146z' fill='#F1EBDD'/><path d='M259 146V78.0a41.0 41.0 0 0 1 82 0V146z' fill='#2B2620'/><path d="M300 40v106M262 80h76" stroke="#F1EBDD" stroke-width="3"/><path d='M60 118V68.0a20.0 20.0 0 0 1 40 0V118z' fill='#F1EBDD'/><path d='M150 118V68.0a20.0 20.0 0 0 1 40 0V118z' fill='#F1EBDD'/><path d='M410 118V68.0a20.0 20.0 0 0 1 40 0V118z' fill='#F1EBDD'/><path d='M500 118V68.0a20.0 20.0 0 0 1 40 0V118z' fill='#F1EBDD'/><path d="M232 146h136v8h14v8H218v-8h14zM0 162h600v8H0z" fill="#2B2620"/></svg>
+  </div>
+
+  <!-- Modal reutilizable -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-poster-ink/75 flex items-center justify-center p-4">
+    <div class="poster-card w-full max-w-md p-5 sm:p-6 space-y-4 bg-poster-cream">
+      <div class="flex items-start justify-between gap-3 border-b-2 border-poster-ink/20 pb-2">
+        <h3 id="modal-title" class="font-display text-xl font-black text-poster-ink">Título</h3>
+        <button id="modal-close-x" type="button" aria-label="Cerrar" class="font-mono text-xl font-bold text-poster-ink hover:text-poster-accent leading-none px-1">
+          ×
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-poster-ink space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div id="modal-actions" class="flex flex-col-reverse sm:flex-row gap-2.5 pt-2"></div>
+    </div>
+  </div>
+
+  <!-- Aviso rápido (toast) -->
+  <div id="toast-container" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-full max-w-sm px-4 flex flex-col items-center gap-2"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'killer_game_state_v4';
+
+      const PLAYER_COLORS = [
+        '#D9522B', // Naranja/Rojo
+        '#4BA3C3', // Azul celeste
+        '#8A68A1', // Morado
+        '#E8B931', // Amarillo mostaza
+        '#8AB84C', // Verde lima
+        '#6E6A63', // Gris piedra
+        '#E07A5F', // Coral
+        '#3D8B85', // Verde azulado
+        '#525B8C', // Índigo
+        '#C98A2E', // Ocre
+      ];
+
+      const DEFAULT_ACTIONS = [
+        'Conseguir que diga "pepinillo"',
+        'Conseguir que te toque la espalda',
+        'Que te pase un objeto con la mano izquierda',
+        'Conseguir que bostece delante de ti',
+        'Que diga tu nombre completo',
+        'Que te dé la razón en algo absurdo',
+        'Conseguir que se ría de un chiste malo tuyo',
+        'Que te pregunte la hora',
+        'Chocar los cinco contigo sin que parezca forzado',
+        'Conseguir que diga "patata"',
+        'Que te haga una foto o salga en un selfie contigo',
+        'Conseguir que se cruce de brazos mientras hablas',
+        'Que te ofrezca agua, comida o una bebida',
+        'Conseguir que repita una palabra que acabas de decir',
+        'Que te pida que le repitas algo ("¿qué?")'
+      ];
+
+      function getPlayerColor(index) {
+        return PLAYER_COLORS[index % PLAYER_COLORS.length];
+      }
+
+      function createInitialState() {
+        return {
+          phase: 'setup', // 'setup' | 'reveal' | 'playing' | 'ended'
+          players: [],
+          missions: [...DEFAULT_ACTIONS],
+          assignments: [], // [{ id, name, color, alive, targetId, mission, eliminatedAt, eliminatedBy }]
+          revealOrder: [],
+          seenIds: [],
+          originalCircle: [], // [{ name, color, mission }]
+          revealIndex: 0,
+          revealSubState: 'hidden', // 'hidden' | 'shown' | 'done'
+          eliminations: [],
+          winnerId: null,
+        };
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          const merged = { ...createInitialState(), ...parsed };
+          if (merged.assignments.length > 0 && (!merged.revealOrder || merged.revealOrder.length !== merged.assignments.length)) {
+            merged.revealOrder = shuffleArray(merged.assignments.map(p => p.id));
+          }
+          // Asegura que todos tengan color asignado
+          merged.assignments.forEach((a, i) => {
+            if (!a.color) a.color = getPlayerColor(i);
+          });
+          return merged;
+        } catch (err) {
+          console.error('Error leyendo localStorage:', err);
+          return createInitialState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error('Error guardando en localStorage:', err);
+        }
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function getInitials(name) {
+        return (name || '?').trim().charAt(0).toUpperCase();
+      }
+
+      function getContrastText(hex) {
+        // Amarillo mostaza y verde lima funcionan mejor con texto oscuro
+        const lightHexes = ['#E8B931', '#8AB84C'];
+        return lightHexes.includes((hex || '').toUpperCase()) ? '#1F1C18' : '#F2EFE4';
+      }
+
+      function shuffleArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto w-full px-4 py-2.5 bg-poster-ink text-poster-cream border-2 border-poster-cream shadow-[3px_3px_0_#1F1C18] font-mono text-xs font-bold text-center';
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2400);
+      }
+
+      function openModal({ title, bodyHtml, actions }) {
+        const overlay = document.getElementById('modal-overlay');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-body').innerHTML = bodyHtml;
+        const actionsEl = document.getElementById('modal-actions');
+        actionsEl.innerHTML = '';
+
+        (actions || []).forEach(act => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = act.label;
+          btn.className = act.className || 'btn-cream flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider';
+          btn.addEventListener('click', () => {
+            if (act.onClick) act.onClick();
+            if (act.close !== false) closeModal();
+          });
+          actionsEl.appendChild(btn);
+        });
+
+        overlay.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        document.getElementById('modal-overlay').classList.add('hidden');
+      }
+
+      document.getElementById('modal-close-x').addEventListener('click', closeModal);
+      document.getElementById('modal-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-overlay') closeModal();
+      });
+
+      // ============================================================
+      // RENDERIZADO PRINCIPAL
+      // ============================================================
+      function render() {
+        const sections = {
+          setup: document.getElementById('view-setup'),
+          reveal: document.getElementById('view-reveal'),
+          playing: document.getElementById('view-playing'),
+          ended: document.getElementById('view-ended'),
+        };
+
+        Object.values(sections).forEach(el => el.classList.add('hidden'));
+
+        if (state.phase === 'setup') {
+          sections.setup.classList.remove('hidden');
+          renderSetup();
+        } else if (state.phase === 'reveal') {
+          sections.reveal.classList.remove('hidden');
+          renderReveal();
+        } else if (state.phase === 'playing') {
+          sections.playing.classList.remove('hidden');
+          renderPlaying();
+        } else if (state.phase === 'ended') {
+          sections.ended.classList.remove('hidden');
+          renderEnded();
+        }
+      }
+
+      // ============================================================
+      // 1. ORGANIZACIÓN
+      // ============================================================
+      function renderSetup() {
+        const pList = document.getElementById('setup-players-list');
+        const pCount = document.getElementById('players-count-label');
+        const pWarn = document.getElementById('players-warning');
+        const btnClear = document.getElementById('btn-clear-players');
+        const btnStart = document.getElementById('btn-start-game');
+
+        pCount.textContent = `${state.players.length}`;
+        pList.innerHTML = '';
+
+        if (state.players.length === 0) {
+          pList.innerHTML = `<p class="font-mono text-xs text-poster-ink/50 py-1">Sin jugadores aún.</p>`;
+          btnClear.classList.add('hidden');
+        } else {
+          btnClear.classList.remove('hidden');
+          state.players.forEach((name, idx) => {
+            const color = getPlayerColor(idx);
+            const textColor = getContrastText(color);
+            const chip = document.createElement('div');
+            chip.className = 'inline-flex items-center gap-2 pl-1.5 pr-1.5 py-1 bg-white border-2 border-poster-ink text-sm font-bold text-poster-ink';
+            chip.innerHTML = `
+              <span class="arch-badge w-5 h-6 flex items-center justify-center font-display text-[11px] font-black shrink-0" style="background-color:${color};color:${textColor};">${escapeHtml(getInitials(name))}</span>
+              <span>${escapeHtml(name)}</span>
+              <button type="button" aria-label="Quitar ${escapeHtml(name)}" class="w-5 h-5 flex items-center justify-center font-mono font-bold text-poster-ink hover:bg-poster-accent hover:text-poster-cream">×</button>
+            `;
+            chip.querySelector('button').addEventListener('click', () => {
+              state.players.splice(idx, 1);
+              saveState();
+              renderSetup();
+            });
+            pList.appendChild(chip);
+          });
+        }
+
+        const canStart = state.players.length >= 3 && state.missions.length >= 1;
+        pWarn.classList.toggle('hidden', state.players.length >= 3);
+        btnStart.disabled = !canStart;
+
+        const aList = document.getElementById('setup-actions-list');
+        document.getElementById('actions-count-label').textContent = state.missions.length;
+        aList.innerHTML = '';
+
+        if (state.missions.length === 0) {
+          aList.innerHTML = `<p class="font-mono text-xs text-poster-accent font-bold py-1">Añade al menos 1 misión o restaura las clásicas.</p>`;
+        } else {
+          state.missions.forEach((text, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 bg-white border-2 border-poster-ink px-2.5 py-2';
+            row.innerHTML = `
+              <span class="font-mono text-xs font-bold text-poster-accent w-5 text-center shrink-0">${idx + 1}</span>
+              <input type="text" value="${escapeHtml(text)}" class="flex-1 min-w-0 bg-transparent text-sm font-medium text-poster-ink outline-none focus:bg-poster-cream px-1 py-0.5" />
+              <button type="button" aria-label="Eliminar misión" class="shrink-0 font-mono text-sm font-bold px-2 py-0.5 text-poster-ink hover:bg-poster-accent hover:text-poster-cream">×</button>
+            `;
+            const input = row.querySelector('input');
+            input.addEventListener('change', () => {
+              const trimmed = input.value.trim();
+              if (trimmed) {
+                state.missions[idx] = trimmed;
+                saveState();
+              } else {
+                input.value = state.missions[idx];
+              }
+            });
+            row.querySelector('button').addEventListener('click', () => {
+              state.missions.splice(idx, 1);
+              saveState();
+              renderSetup();
+            });
+            aList.appendChild(row);
+          });
+        }
+      }
+
+      document.getElementById('form-add-player').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('input-player-name');
+        const raw = input.value.trim();
+        if (!raw) return;
+
+        const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+        let added = 0;
+        let duplicates = 0;
+
+        parts.forEach(name => {
+          const exists = state.players.some(p => p.toLowerCase() === name.toLowerCase());
+          if (exists) {
+            duplicates++;
+          } else {
+            state.players.push(name);
+            added++;
+          }
+        });
+
+        input.value = '';
+        saveState();
+        renderSetup();
+
+        if (duplicates > 0 && added === 0) {
+          showToast('Ese nombre ya está en la lista.');
+        } else if (duplicates > 0) {
+          showToast(`Añadidos ${added}. Omitidos ${duplicates} duplicados.`);
+        } else {
+          showToast(added === 1 ? 'Jugador añadido.' : `${added} jugadores añadidos.`);
+        }
+      });
+
+      document.getElementById('btn-clear-players').addEventListener('click', () => {
+        openModal({
+          title: 'Vaciar lista de jugadores',
+          bodyHtml: '<p>Se eliminarán todos los nombres introducidos.</p>',
+          actions: [
+            { label: 'Cancelar' },
+            {
+              label: 'Vaciar',
+              className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              onClick: () => {
+                state.players = [];
+                saveState();
+                renderSetup();
+              }
+            }
+          ]
+        });
+      });
+
+      document.getElementById('form-add-action').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('input-action-text');
+        const text = input.value.trim();
+        if (!text) return;
+
+        state.missions.unshift(text);
+        input.value = '';
+        saveState();
+        renderSetup();
+        showToast('Misión añadida.');
+      });
+
+      document.getElementById('btn-reset-actions').addEventListener('click', () => {
+        openModal({
+          title: 'Restaurar misiones clásicas',
+          bodyHtml: '<p>La lista volverá a las 15 misiones iniciales.</p>',
+          actions: [
+            { label: 'Cancelar' },
+            {
+              label: 'Restaurar',
+              className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              onClick: () => {
+                state.missions = [...DEFAULT_ACTIONS];
+                saveState();
+                renderSetup();
+                showToast('Misiones restauradas.');
+              }
+            }
+          ]
+        });
+      });
+
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        if (state.players.length < 3 || state.missions.length < 1) return;
+
+        // Asignar color único respetando el orden de la lista de jugadores
+        const playersWithColor = state.players.map((name, i) => ({
+          name,
+          color: getPlayerColor(i),
+        }));
+
+        const shuffledPlayers = shuffleArray(playersWithColor);
+        const shuffledMissions = shuffleArray(state.missions);
+
+        const assignments = shuffledPlayers.map((p, i) => ({
+          id: `p_${i}_${Date.now()}`,
+          name: p.name,
+          color: p.color,
+          alive: true,
+          targetId: null,
+          mission: '',
+          eliminatedAt: null,
+          eliminatedBy: null
+        }));
+
+        // Ciclo hamiltoniano perfecto: 0 -> 1 -> ... -> n-1 -> 0
+        for (let i = 0; i < assignments.length; i++) {
+          const next = assignments[(i + 1) % assignments.length];
+          assignments[i].targetId = next.id;
+          assignments[i].mission = shuffledMissions[i % shuffledMissions.length];
+        }
+
+        state.assignments = assignments;
+        state.revealOrder = shuffleArray(assignments.map(p => p.id));
+        state.originalCircle = assignments.map(p => ({ name: p.name, color: p.color, mission: p.mission }));
+        state.seenIds = [];
+        state.revealIndex = 0;
+        state.revealSubState = 'hidden';
+        state.eliminations = [];
+        state.winnerId = null;
+        state.phase = 'reveal';
+
+        saveState();
+        render();
+        showToast('Círculo generado.');
+      });
+
+      // ============================================================
+      // 2. REPARTO SECRETO (BOTONES HORIZONTALES COLOREADOS)
+      // ============================================================
+      function getOrderedRevealPlayers() {
+        return state.revealOrder
+          .map(id => state.assignments.find(p => p.id === id))
+          .filter(Boolean);
+      }
+
+      function renderReveal() {
+        const ordered = getOrderedRevealPlayers();
+        const total = ordered.length;
+        const idx = Math.min(Math.max(state.revealIndex, 0), total - 1);
+        const current = ordered[idx];
+
+        // Fila horizontal de botones coloreados con el color de cada jugador
+        const rowEl = document.getElementById('reveal-player-buttons');
+        rowEl.innerHTML = '';
+        ordered.forEach((p, i) => {
+          const isCurrent = state.revealSubState !== 'done' && i === idx;
+          const isSeen = state.seenIds.includes(p.id);
+          const textColor = getContrastText(p.color);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'shrink-0 px-3.5 py-2 font-mono text-xs font-bold whitespace-nowrap border-2 border-poster-ink transition-transform active:translate-y-0.5';
+          if (isCurrent) {
+            btn.style.backgroundColor = p.color;
+            btn.style.color = textColor;
+            btn.style.boxShadow = '3px 3px 0 #1F1C18';
+          } else {
+            btn.style.backgroundColor = '#FFFFFF';
+            btn.style.color = '#1F1C18';
+            btn.style.borderBottom = `5px solid ${p.color}`;
+            btn.style.boxShadow = '1px 1px 0 #1F1C18';
+          }
+          btn.textContent = isSeen ? `${p.name} ✓` : p.name;
+          btn.addEventListener('click', () => {
+            state.revealIndex = i;
+            state.revealSubState = 'hidden';
+            saveState();
+            renderReveal();
+          });
+          rowEl.appendChild(btn);
+        });
+
+        const cardHidden = document.getElementById('reveal-card-hidden');
+        const cardShown = document.getElementById('reveal-card-shown');
+        const cardDone = document.getElementById('reveal-card-done');
+
+        cardHidden.classList.add('hidden');
+        cardShown.classList.add('hidden');
+        cardDone.classList.add('hidden');
+
+        if (state.revealSubState === 'hidden') {
+          cardHidden.classList.remove('hidden');
+          const arch = document.getElementById('reveal-hidden-arch');
+          arch.style.backgroundColor = current.color;
+          arch.style.color = getContrastText(current.color);
+          arch.textContent = getInitials(current.name);
+          document.getElementById('reveal-current-player').textContent = `Pásale el móvil a ${current.name}`;
+        } else if (state.revealSubState === 'shown') {
+          cardShown.classList.remove('hidden');
+          const target = state.assignments.find(p => p.id === current.targetId);
+          const ownerArch = document.getElementById('reveal-shown-arch');
+          ownerArch.style.backgroundColor = current.color;
+          ownerArch.style.color = getContrastText(current.color);
+          ownerArch.textContent = getInitials(current.name);
+          document.getElementById('reveal-shown-owner').textContent = current.name;
+
+          const targetDot = document.getElementById('reveal-target-dot');
+          targetDot.style.backgroundColor = target ? target.color : '#6E6A63';
+          document.getElementById('reveal-target-name').textContent = target ? target.name : '—';
+          document.getElementById('reveal-mission-text').textContent = current.mission;
+        } else {
+          cardDone.classList.remove('hidden');
+        }
+      }
+
+      document.getElementById('btn-reveal-mission').addEventListener('click', () => {
+        const ordered = getOrderedRevealPlayers();
+        const current = ordered[state.revealIndex];
+        if (current && !state.seenIds.includes(current.id)) {
+          state.seenIds.push(current.id);
+        }
+        state.revealSubState = 'shown';
+        saveState();
+        renderReveal();
+      });
+
+      document.getElementById('btn-hide-only').addEventListener('click', () => {
+        state.revealSubState = 'hidden';
+        saveState();
+        renderReveal();
+      });
+
+      document.getElementById('btn-hide-and-next').addEventListener('click', () => {
+        if (state.revealIndex + 1 < state.revealOrder.length) {
+          state.revealIndex += 1;
+          state.revealSubState = 'hidden';
+        } else {
+          state.revealSubState = 'done';
+        }
+        saveState();
+        renderReveal();
+      });
+
+      function goToPlayingPhase() {
+        state.phase = 'playing';
+        saveState();
+        render();
+      }
+
+      document.getElementById('btn-jump-to-playing-top').addEventListener('click', goToPlayingPhase);
+      document.getElementById('btn-go-dashboard').addEventListener('click', goToPlayingPhase);
+
+      document.getElementById('btn-back-to-setup-from-reveal').addEventListener('click', () => {
+        openModal({
+          title: 'Cancelar reparto',
+          bodyHtml: '<p>Volverás a la pantalla de organización y se descartará el círculo actual. Los nombres y misiones se conservan.</p>',
+          actions: [
+            { label: 'Seguir aquí' },
+            {
+              label: 'Volver',
+              className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              onClick: () => {
+                state.phase = 'setup';
+                saveState();
+                render();
+              }
+            }
+          ]
+        });
+      });
+
+      // ============================================================
+      // 3. JUEGO EN CURSO
+      // ============================================================
+      function getKillerOf(victimId) {
+        return state.assignments.find(p => p.alive && p.targetId === victimId);
+      }
+
+      function renderPlaying() {
+        const alive = state.assignments.filter(p => p.alive);
+        const dead = state.assignments.filter(p => !p.alive);
+
+        document.getElementById('stat-alive').textContent = alive.length;
+        document.getElementById('stat-dead').textContent = dead.length;
+        document.getElementById('btn-undo-last').classList.toggle('hidden', state.eliminations.length === 0);
+
+        const winnerBanner = document.getElementById('winner-banner');
+        if (alive.length === 1) {
+          state.winnerId = alive[0].id;
+          winnerBanner.classList.remove('hidden');
+          const arch = document.getElementById('winner-arch');
+          arch.style.backgroundColor = alive[0].color;
+          arch.style.color = getContrastText(alive[0].color);
+          arch.textContent = getInitials(alive[0].name);
+          document.getElementById('winner-name').textContent = alive[0].name;
+        } else {
+          state.winnerId = null;
+          winnerBanner.classList.add('hidden');
+        }
+
+        const listEl = document.getElementById('playing-players-list');
+        listEl.innerHTML = '';
+
+        [...alive, ...dead].forEach(player => {
+          const textColor = getContrastText(player.color);
+          const card = document.createElement('div');
+          card.className = player.alive
+            ? 'poster-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3'
+            : 'bg-poster-cream/60 border-2 border-poster-ink/40 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 opacity-70';
+          card.style.borderLeft = `8px solid ${player.color}`;
+
+          card.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="arch-badge w-9 h-11 shrink-0 flex items-center justify-center font-display text-base font-black" style="background-color:${player.color};color:${textColor};">
+                ${escapeHtml(getInitials(player.name))}
+              </div>
+              <div class="min-w-0">
+                <p class="font-display font-extrabold text-lg leading-tight truncate ${player.alive ? 'text-poster-ink' : 'text-poster-ink/60 line-through'}">
+                  ${escapeHtml(player.name)}
+                </p>
+                <p class="font-mono text-[11px] font-bold uppercase tracking-wider mt-0.5 ${player.alive ? 'text-poster-accent' : 'text-poster-ink/60'}">
+                  ${player.alive ? (alive.length === 1 ? 'Ganador' : 'Vivo') : `Eliminado${player.eliminatedAt ? ` · ${escapeHtml(player.eliminatedAt)}` : ''}`}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              ${player.alive ? `
+                <button type="button" data-action="view-dossier" class="btn-cream px-3 py-2 font-mono text-xs font-bold uppercase">
+                  Ver expediente
+                </button>
+                ${alive.length > 1 ? `
+                  <button type="button" data-action="eliminate" class="btn-accent px-3 py-2 font-mono text-xs font-bold uppercase">
+                    Eliminar
+                  </button>
+                ` : ''}
+              ` : `
+                <button type="button" data-action="revive" class="btn-cream px-3 py-1.5 font-mono text-xs font-bold uppercase">
+                  Revivir
+                </button>
+              `}
+            </div>
+          `;
+
+          const btnDossier = card.querySelector('[data-action="view-dossier"]');
+          if (btnDossier) {
+            btnDossier.addEventListener('click', () => confirmViewDossier(player));
+          }
+
+          const btnElim = card.querySelector('[data-action="eliminate"]');
+          if (btnElim) {
+            btnElim.addEventListener('click', () => confirmElimination(player));
+          }
+
+          const btnRevive = card.querySelector('[data-action="revive"]');
+          if (btnRevive) {
+            btnRevive.addEventListener('click', () => revivePlayer(player));
+          }
+
+          listEl.appendChild(card);
+        });
+      }
+
+      // Ver expediente con confirmación previa
+      function confirmViewDossier(player) {
+        openModal({
+          title: `Ver expediente`,
+          bodyHtml: `<p>¿Eres <strong>${escapeHtml(player.name)}</strong>? Solo tú debes mirar el móvil.</p>`,
+          actions: [
+            { label: 'Cancelar' },
+            {
+              label: 'Confirmar y ver',
+              close: false,
+              className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              onClick: () => showDossierPopup(player)
+            }
+          ]
+        });
+      }
+
+      function showDossierPopup(player) {
+        const target = state.assignments.find(p => p.id === player.targetId);
+        const aliveCount = state.assignments.filter(p => p.alive).length;
+        const textColor = getContrastText(player.color);
+        openModal({
+          title: player.name,
+          bodyHtml: `
+            <div class="space-y-3">
+              <div class="flex items-center justify-center gap-2">
+                <span class="arch-badge w-6 h-8 flex items-center justify-center font-display text-xs font-black" style="background-color:${player.color};color:${textColor};">${escapeHtml(getInitials(player.name))}</span>
+                <span class="font-mono text-xs font-bold uppercase text-poster-ink/70">Expediente confidencial</span>
+              </div>
+              <div class="bg-white border-2 border-poster-ink p-3.5 text-center">
+                <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-poster-accent">Objetivo actual</p>
+                <p class="font-display text-2xl font-black text-poster-ink mt-1">${aliveCount === 1 ? 'Ganador final' : escapeHtml(target ? target.name : '—')}</p>
+              </div>
+              <div class="bg-poster-cream border-2 border-poster-ink p-3.5 text-center">
+                <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-poster-ink/60">Misión asignada</p>
+                <p class="text-base font-bold text-poster-ink mt-1">${aliveCount === 1 ? 'Último superviviente' : escapeHtml(player.mission)}</p>
+              </div>
+            </div>
+          `,
+          actions: [
+            { label: 'Cerrar y ocultar', className: 'btn-ink w-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider' }
+          ]
+        });
+      }
+
+      // FLUJO PRIVADO DE ELIMINACIÓN (no desvela al asesino ni la herencia hasta confirmar)
+      function confirmElimination(victim) {
+        openModal({
+          title: `¿Eliminar a ${victim.name}?`,
+          bodyHtml: '<p>Al confirmar, el asesino heredará el objetivo y la misión de este jugador. El nombre del asesino no se mostrará todavía.</p>',
+          actions: [
+            { label: 'Cancelar' },
+            {
+              label: 'Confirmar eliminación',
+              close: false,
+              className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              onClick: () => executeElimination(victim.id)
+            }
+          ]
+        });
+      }
+
+      function executeElimination(victimId) {
+        const victim = state.assignments.find(p => p.id === victimId);
+        const killer = getKillerOf(victimId);
+        if (!victim || !killer) {
+          closeModal();
+          return;
+        }
+
+        const newTarget = state.assignments.find(p => p.id === victim.targetId);
+        const snapshot = JSON.parse(JSON.stringify(state.assignments));
+
+        victim.alive = false;
+        victim.eliminatedAt = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        victim.eliminatedBy = killer.name;
+
+        const inheritedMission = victim.mission;
+        killer.targetId = victim.targetId;
+        killer.mission = inheritedMission;
+
+        state.eliminations.unshift({
+          victimId: victim.id,
+          victimName: victim.name,
+          victimColor: victim.color,
+          killerName: killer.name,
+          killerColor: killer.color,
+          newTargetName: newTarget ? newTarget.name : '',
+          newMission: inheritedMission,
+          timestamp: victim.eliminatedAt,
+          snapshot
+        });
+
+        saveState();
+        renderPlaying();
+
+        const aliveCount = state.assignments.filter(p => p.alive).length;
+        if (aliveCount === 1) {
+          openModal({
+            title: 'Partida decidida',
+            bodyHtml: `<p><strong>${escapeHtml(killer.name)}</strong> ha eliminado a <strong>${escapeHtml(victim.name)}</strong> y es el último superviviente.</p>`,
+            actions: [
+              { label: 'Ver panel', className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider' }
+            ]
+          });
+        } else {
+          // Paso de privacidad antes de mostrar el nuevo objetivo y misión
+          openModal({
+            title: 'Baja confirmada',
+            bodyHtml: `
+              <div class="space-y-3 text-center">
+                <p><strong>${escapeHtml(victim.name)}</strong> ha sido eliminado.</p>
+                <div class="bg-white border-2 border-poster-ink p-4">
+                  <p class="font-mono text-xs font-bold uppercase tracking-wider text-poster-accent mb-1">Aviso de privacidad</p>
+                  <p class="font-bold text-poster-ink">Solo debe mirar el móvil la persona indicada que tiene que heredar el asesinato.</p>
+                </div>
+              </div>
+            `,
+            actions: [
+              { label: 'Cerrar sin mirar' },
+              {
+                label: 'Confirmar y ver nuevo objetivo',
+                close: false,
+                className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+                onClick: () => {
+                  openModal({
+                    title: 'Nuevo objetivo heredado',
+                    bodyHtml: `
+                      <div class="space-y-3">
+                        <div class="bg-white border-2 border-poster-ink p-3.5 text-center">
+                          <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-poster-accent">Nuevo objetivo</p>
+                          <div class="flex items-center justify-center gap-2 mt-1">
+                            <span class="arch-badge w-5 h-6 inline-block" style="background-color:${newTarget ? newTarget.color : '#6E6A63'};"></span>
+                            <p class="font-display text-2xl font-black text-poster-ink">${escapeHtml(newTarget ? newTarget.name : '—')}</p>
+                          </div>
+                        </div>
+                        <div class="bg-poster-cream border-2 border-poster-ink p-3.5 text-center">
+                          <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-poster-ink/60">Nueva misión</p>
+                          <p class="text-base font-bold text-poster-ink mt-1">${escapeHtml(inheritedMission)}</p>
+                        </div>
+                      </div>
+                    `,
+                    actions: [
+                      { label: 'Cerrar y ocultar', className: 'btn-ink w-full py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider' }
+                    ]
+                  });
+                }
+              }
+            ]
+          });
+        }
+      }
+
+      function undoLastElimination() {
+        if (state.eliminations.length === 0) return;
+        const last = state.eliminations.shift();
+        if (last.snapshot) {
+          state.assignments = last.snapshot;
+        }
+        saveState();
+        renderPlaying();
+        showToast(`Se deshizo la baja de ${last.victimName}.`);
+      }
+
+      function revivePlayer(victim) {
+        const isLast = state.eliminations.length > 0 && state.eliminations[0].victimId === victim.id;
+        openModal({
+          title: `Revivir a ${victim.name}`,
+          bodyHtml: isLast
+            ? '<p>Se deshará la última eliminación y se restaurará el círculo anterior.</p>'
+            : `<p>Se reincorporará a <strong>${escapeHtml(victim.name)}</strong> como jugador vivo.</p>`,
+          actions: [
+            { label: 'Cancelar' },
+            {
+              label: 'Revivir',
+              className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              onClick: () => {
+                if (isLast) {
+                  undoLastElimination();
+                  return;
+                }
+                const firstAlive = state.assignments.find(p => p.alive);
+                victim.alive = true;
+                victim.eliminatedAt = null;
+                victim.eliminatedBy = null;
+                if (firstAlive) {
+                  victim.targetId = firstAlive.targetId;
+                  firstAlive.targetId = victim.id;
+                }
+                saveState();
+                renderPlaying();
+                showToast(`${victim.name} vuelve a estar vivo.`);
+              }
+            }
+          ]
+        });
+      }
+
+      document.getElementById('btn-undo-last').addEventListener('click', () => {
+        if (state.eliminations.length === 0) return;
+        const last = state.eliminations[0];
+        openModal({
+          title: 'Deshacer última baja',
+          bodyHtml: `<p>¿Quieres revertir la eliminación de <strong>${escapeHtml(last.victimName)}</strong>?</p>`,
+          actions: [
+            { label: 'Cancelar' },
+            {
+              label: 'Deshacer',
+              className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              onClick: undoLastElimination
+            }
+          ]
+        });
+      });
+
+      // Única confirmación para finalizar partida
+      document.getElementById('btn-end-game').addEventListener('click', () => {
+        openModal({
+          title: 'Finalizar partida',
+          bodyHtml: '<p>Al confirmar se cerrará la partida y se mostrará el círculo completo junto con el historial de eliminaciones.</p>',
+          actions: [
+            { label: 'Seguir jugando' },
+            {
+              label: 'Finalizar',
+              className: 'btn-accent flex-1 py-2.5 px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              onClick: () => {
+                const alive = state.assignments.filter(p => p.alive);
+                state.winnerId = alive.length === 1 ? alive[0].id : null;
+                state.phase = 'ended';
+                saveState();
+                render();
+              }
+            }
+          ]
+        });
+      });
+
+      // ============================================================
+      // 4. FIN DE PARTIDA (CÍRCULO E HISTORIAL DIRECTOS)
+      // ============================================================
+      function renderEnded() {
+        const winner = state.winnerId ? state.assignments.find(p => p.id === state.winnerId) : null;
+        document.getElementById('ended-headline').textContent = winner
+          ? `Ganador: ${winner.name}`
+          : 'Expediente cerrado';
+
+        // Diagrama del círculo con colores y flechas
+        const diagram = document.getElementById('ended-circle-diagram');
+        diagram.innerHTML = '';
+        if (state.originalCircle && state.originalCircle.length > 0) {
+          state.originalCircle.forEach((p, i) => {
+            const pill = document.createElement('span');
+            pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border-2 border-poster-ink font-mono text-xs font-bold';
+            pill.innerHTML = `<span class="arch-badge w-3.5 h-4 inline-block" style="background-color:${p.color};"></span><span>${escapeHtml(p.name)}</span>`;
+            diagram.appendChild(pill);
+
+            const arrow = document.createElement('span');
+            arrow.className = 'font-mono font-bold text-poster-accent';
+            arrow.textContent = '→';
+            diagram.appendChild(arrow);
+          });
+          // Cierre del círculo apuntando al primero
+          const first = state.originalCircle[0];
+          const closingPill = document.createElement('span');
+          closingPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 bg-poster-cream border-2 border-poster-ink font-mono text-xs font-bold';
+          closingPill.innerHTML = `<span class="arch-badge w-3.5 h-4 inline-block" style="background-color:${first.color};"></span><span>${escapeHtml(first.name)}</span>`;
+          diagram.appendChild(closingPill);
+        }
+
+        // Historial completo de eliminaciones
+        const histEl = document.getElementById('ended-history-list');
+        histEl.innerHTML = '';
+        if (state.eliminations.length === 0) {
+          histEl.innerHTML = '<p class="font-mono text-xs text-poster-ink/60">No se registraron eliminaciones en esta partida.</p>';
+        } else {
+          state.eliminations.forEach((h, i) => {
+            const row = document.createElement('div');
+            row.className = 'bg-white border-2 border-poster-ink p-3 space-y-1';
+            row.innerHTML = `
+              <div class="flex items-center justify-between font-mono text-[11px] font-bold text-poster-ink/60">
+                <span>Baja #${state.eliminations.length - i}</span>
+                <span>${escapeHtml(h.timestamp || '')}</span>
+              </div>
+              <p class="text-sm text-poster-ink flex flex-wrap items-center gap-1.5">
+                <span class="arch-badge w-3 h-4 inline-block" style="background-color:${h.killerColor || '#1F1C18'};"></span>
+                <strong>${escapeHtml(h.killerName)}</strong>
+                <span>eliminó a</span>
+                <span class="arch-badge w-3 h-4 inline-block" style="background-color:${h.victimColor || '#6E6A63'};"></span>
+                <strong>${escapeHtml(h.victimName)}</strong>
+              </p>
+            `;
+            histEl.appendChild(row);
+          });
+        }
+      }
+
+      document.getElementById('btn-new-game').addEventListener('click', () => {
+        state.phase = 'setup';
+        state.assignments = [];
+        state.revealOrder = [];
+        state.seenIds = [];
+        state.originalCircle = [];
+        state.eliminations = [];
+        state.winnerId = null;
+        saveState();
+        render();
+        showToast('Listo para una nueva partida.');
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
